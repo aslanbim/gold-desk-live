@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>План</title>
+<style>body{background:#0d0c0a;color:#a39d8f;font:15px system-ui;display:grid;place-items:center;height:100vh;margin:0}</style>
+</head><body><div id="m">загрузка…</div><script>
+window.gdKey = window.gdKey || (() => {
+  const q = new URLSearchParams(location.search).get('k') || new URLSearchParams(location.hash.slice(1)).get('k');
+  if (q) { try { localStorage.setItem('gd-k', q); } catch (e) {} return q; }
+  try { return localStorage.getItem('gd-k'); } catch (e) { return null; }
+})();
+window.gdLoad = window.gdLoad || (async (path) => {
+  if (!gdKey) throw new Error('no key');
+  const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', b64(gdKey), 'AES-GCM', false, ['decrypt']);
+  const r = await fetch(path + '?t=' + Date.now(), {cache: 'no-store'});
+  const raw = b64((await r.text()).trim());
+  return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)));
+});
+gdLoad('plan.enc').then(b => { const h = new TextDecoder().decode(b); document.open(); document.write(h); document.close(); })
+  .catch(e => { document.getElementById('m').textContent = 'нет доступа'; });
+</script></body></html>
